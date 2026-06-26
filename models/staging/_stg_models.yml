@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_sales
+    description: >
+      Cleaned, one-row-per-order-line view over the raw sales feed. Cleaning only:
+      snake_case rename + type casting. No business logic. order_number is NOT unique
+      (it repeats across lines, and a cancellation appears as a +1 / -1 pair).
+    columns:
+      - name: order_number
+        description: Order identifier. Repeats across the order's lines.
+        data_tests:
+          - not_null
+      - name: line_category
+        description: Line type (ARTICLE, RIM, ECOTAXE, FITTING, ...). Drives Product_Type and the economics gate.
+        data_tests:
+          - not_null
+
+  - name: stg_catalogue
+    description: >
+      Cleaned, deduped product catalogue. Deduped to one row per product_id (the raw
+      feed has one row per language). Supplies tyre_use / reinforced / winter / all_season.
+    columns:
+      - name: product_id
+        description: Catalogue product id (= sales product_id). Join key.
+        data_tests:
+          - not_null
+          - unique          # guaranteed by the locale dedup
+
+  - name: stg_net_margin
+    description: >
+      Output of the sibling net-margin model: revenue, total_cost and the C/D delivery
+      cost split, one row per article/rim/delivery line. Source of the cost columns.
+    columns:
+      - name: order_number
+        description: Order identifier used to fold the financials onto the order's lines.
+        data_tests:
+          - not_null

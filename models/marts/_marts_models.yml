@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: core_dataset
+    description: >
+      The published, BI-ready core dataset (materialised as a table). One row per sales
+      line, conformed to the wide reporting contract. Mirrors int_core_sales 1:1.
+    columns:
+      - name: order_number
+        description: Order identifier.
+        data_tests:
+          - not_null
+      - name: product_type
+        description: Row type (Tyres, Rims, Ecotaxe, Fitting, ...).
+        data_tests:
+          - not_null

@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: int_core_sales
+    description: >
+      The reporting core dataset, one row per sales line, reshaped to the wide BI
+      contract. Product economics are gated to ARTICLE/RIM lines; order-level fitting
+      cost and net-margin financials are split across the order's product lines by units
+      (no fan-out). Genuine gaps are typed NULLs.
+    columns:
+      - name: order_number
+        description: Order identifier (repeats across the order's lines).
+        data_tests:
+          - not_null
+      - name: order_status
+        description: Active / Cancelled, derived from the raw status.
+        data_tests:
+          - accepted_values:
+              values: ['Active', 'Cancelled']
+      - name: order_type
+        description: Original / Reload, derived from order_number vs original_order_number.
+        data_tests:
+          - accepted_values:
+              values: ['Original', 'Reload']
+      - name: product_type
+        description: Row type derived from line_category.
+        data_tests:
+          - accepted_values:
+              values: ['Tyres', 'Rims', 'Ecotaxe', 'Service', 'Fitting', 'Delivery']

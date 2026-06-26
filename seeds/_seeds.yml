@@ -1,0 +1,19 @@
+version: 2
+
+# These seeds stand in for the raw landed source tables. In a production warehouse
+# they would be `source()` relations (one table per upstream feed); here they are
+# small synthetic CSVs so the whole pipeline builds offline with zero credentials.
+# The data is fictional and designed to exercise every branch of the pipeline:
+# a single-product order, a multi-product order (unit-split for fitting + cost),
+# a cancellation pair (+1 / -1), a reload chain (Original -> Reload), a non-product
+# (ECOTAXE) line that must stay NULL on the economics, a pre-cutoff order with no
+# margin match, a catalogue with duplicate per-language rows (dedup), an article
+# missing from the catalogue, and an empty-date sentinel to be nulled out.
+
+seeds:
+  - name: raw_sales
+    description: "Emulated raw sales feed (the order-line spine). Deliberately 'fuzzy': camelCase columns, blank tyre attributes on non-product lines, an empty-date sentinel (1900-01-01), and a cancellation +1/-1 pair. Cleaned in stg_sales."
+  - name: raw_catalogue
+    description: "Emulated product catalogue. Has a `locale` column so each product appears once per language; stg_catalogue dedups to one row per article. Some sold articles are intentionally absent (null attributes downstream)."
+  - name: raw_net_margin
+    description: "Emulated output of a sibling net-margin model (the cost/revenue source). One row per article/rim/delivery line, covering only recent INVOICED orders, so cancelled and pre-cutoff orders have no match and land NULL on the cost columns."

@@ -1,0 +1,43 @@
+name: 'core_dataset'
+version: '1.0.0'
+config-version: 2
+
+# Ships with a local DuckDB profile (see profiles.yml) so it can be cloned and
+# built with zero credentials and no company database.
+profile: 'core_dataset'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# ---------------------------------------------------------------------------
+# Tunable knobs. The *mechanism* of exposing these as vars (instead of hard-coding
+# literals in model SQL) is an engineering decision; the *values* carry ownership:
+#   - product_line_categories : which line types carry product economics  [BIZ]
+#   - fitting_line_category   : the line type that holds the fitting cost [BIZ]
+#   - cancelled_status        : raw status that maps to OrderStatus=Cancelled [BIZ]
+#   - empty_date_sentinel     : the placeholder date to NULL out          [ENG]
+# Changing the economics gate or the cancelled status is a config edit here,
+# never a model rewrite.
+# ---------------------------------------------------------------------------
+vars:
+  product_line_categories: ["ARTICLE", "RIM"]
+  fitting_line_category: "FITTING"
+  cancelled_status: "CANCELLED"
+  empty_date_sentinel: "1900-01-01"
+
+models:
+  core_dataset:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

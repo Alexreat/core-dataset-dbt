@@ -1,0 +1,6 @@
+articleId,locale,manufacturer,model,vehicleType,width,ratio,diameter,season,runFlat,reinforced,productStatus,inStock
+5001,en_CA,GOODYEAR,Assurance WeatherReady,TOURISM,235,65,17,All Season,false,false,ACTIVE,Yes
+5001,fr_CA,GOODYEAR,Assurance WeatherReady,TOURISME,235,65,17,Quatre Saisons,false,false,ACTIVE,Yes
+5002,en_CA,MICHELIN,Primacy 4,TOURISM,205,55,16,Summer,false,true,ACTIVE,Yes
+5003,en_CA,BFGOODRICH,Winter T/A,TOURISM,195,65,15,Winter,false,false,ACTIVE,No
+5007,en_CA,BMW,Style 397,TOURISM,,,18,,false,false,ACTIVE,Yes

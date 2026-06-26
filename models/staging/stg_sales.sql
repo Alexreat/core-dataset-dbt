@@ -1,0 +1,42 @@
+-- Staging is the volatility boundary: ALL raw-feed quirks (column names, casing,
+-- type coercion) are absorbed here so the intermediate/mart layers never have to
+-- change when an upstream file is reshaped. In production this model reads from a
+-- warehouse `source()`; here it reads the seed that emulates that landed feed.
+-- No business logic lives here (no filters, no economics) - only shape normalisation.
+select
+    orderNumber                         as order_number,
+    originalOrder                       as original_order_number,
+    status                              as source_status,
+    cast(orderDatetime as timestamp)    as order_datetime,
+    cast(cast(orderDatetime as timestamp) as date) as order_date,
+    try_cast(appointmentDate as date)   as appointment_date,
+    cast(lineQuantity as integer)       as units,
+    lineCategory                        as line_category,
+    try_cast(articleId as bigint)       as product_id,
+    supplier,
+    deliveryType                        as delivery_type,
+    carMake                             as car_make,
+    carModel                            as car_model,
+    tireWidth                           as tire_width,
+    tireRatio                           as tire_ratio,
+    tireDiameter                        as tire_diameter,
+    tireSpeedIndex                      as tire_speed_index,
+    tireLoadIndex                       as tire_load_index,
+    runflat                             as is_runflat,
+    tireSeason                          as tire_season,
+    tireManufacturer                    as tire_manufacturer,
+    tireProfile                         as tire_profile,
+    garageId                            as garage_id,
+    garageName                          as garage_name,
+    promoGeneralCode                    as promo_general_code,
+    promoProductCode                    as promo_product_code,
+    tyreVehicleType                     as tyre_vehicle_type,
+    cast(supplierTotalBuyingPrice as decimal(12,2)) as total_buying_price,
+    cast(articlesTotalSelloutPrice as decimal(12,2)) as total_sellout_price,
+    cast(fittingSellinPrice as decimal(12,2))        as fitting_sellin_price,
+    cast(fittingFeeTotalExclTaxes as decimal(12,2))  as fitting_fee_total,
+    cast(deliveryFeePerTireExclTaxes as decimal(12,2)) as delivery_fee_per_tire,
+    cast(lineTotalDiscountExclTaxes as decimal(12,2))  as line_total_discount,
+    cancellationReason                  as cancellation_reason,
+    documentType                        as document_type
+from {{ ref('raw_sales') }}
